@@ -15,5 +15,6 @@ namespace DavinciEngine
 
 		virtual void Render(const glm::mat4& vp, const glm::mat4& model) override;
 		virtual glm::vec2 GetSize() override;
+		unsigned int GetTextureID() const override { return textureID; }
 	};
-}
+}

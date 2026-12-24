@@ -7,6 +7,7 @@
 #include "tinyxml2.h"
 #include <list>
 #include <map>
+#include <vector>
 
 class tinyxml2::XMLDocument;
 class tinyxml2::XMLElement;
@@ -127,6 +128,11 @@ namespace DavinciEngine
 		/// <returns> null if it fails, else the animation.</returns>
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		Animation *GetAnimation(const std::string &name);
+
+		std::string GetCurrentAnimationName() const;
+		const std::string& GetDefaultAnimationName() const { return m_sDefaultAnimation; }
+		void SetDefaultAnimationName(const std::string& name) { m_sDefaultAnimation = name; }
+		std::vector<std::string> GetAnimationNames() const;
 
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		/// <summary> Renders the SpriteAnimation.</summary>

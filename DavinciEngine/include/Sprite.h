@@ -88,6 +88,17 @@ namespace DavinciEngine {
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void Move(glm::vec2& position);
 
+		void StopMoving();
+		bool IsMoving() const { return m_bIsMoving; }
+		glm::vec2 GetDestination() const { return m_vec2Destination; }
+
+		void SetFacingDirection(Direction dir);
+		void SetFacingDirectionByName(const std::string& dir);
+		std::string GetFacingDirectionName() const;
+
+		void SetAction(const std::string& action) { m_sCurrentAction = action; }
+		const std::string& GetAction() const { return m_sCurrentAction; }
+
 		unsigned int GetTextureID() const override { return texture->GetTextureID(); }
 
 		/// <summary> The texture </summary>

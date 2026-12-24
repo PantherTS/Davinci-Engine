@@ -5,9 +5,10 @@
 #include "AIType.h"
 #include "SpriteAnimation.h"
 #include "Attribute.h"
-
+#include <sol/sol.hpp>
 #include <string>
-#include <map>
+#include <list>
+#include <vector>
 
 namespace DavinciEngine{
 
@@ -15,175 +16,100 @@ namespace DavinciEngine{
 	class Attributes;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
-	/// <summary> The Actor object represents any pawn in the game (players and enemies). </summary>
+	/// <summary> The Actor object represents any pawn in the game (players, NPCs, props). </summary>
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	class Actor : public Object
 	{
 	public:
+		static bool LoadActor(const char *actorType, float xPos = 0.0f, float yPos = 0.0f);
+		static Actor* SpawnActor(const char *actorType, float xPos = 0.0f, float yPos = 0.0f, const char* instanceName = nullptr);
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Destroys this object.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		//void Destroy();
+		// Typed attribute accessors (safe for C++ and Lua)
+		bool HasAttribute(const std::string& name) const;
+		int GetInt(const std::string& name) const;
+		float GetFloat(const std::string& name) const;
+		double GetDouble(const std::string& name) const;
+		std::string GetString(const std::string& name) const;
+		void SetInt(const std::string& name, int value);
+		void SetFloat(const std::string& name, float value);
+		void SetDouble(const std::string& name, double value);
+		void SetString(const std::string& name, const std::string& value);
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Creates an Actor object of actorType at xPos,yPos coordinates.
-		/// 		  Loads Actor information from actorType.xml found in the data/actors
-		/// 		  directory.</summary>
-		///
-		/// <param name="actorType"> Type of the actor.</param>
-		/// <param name="xPos">		 (optional) the x coordinate position.</param>
-		/// <param name="yPos">		 (optional) the y coordinate position.</param>
-		///
-		/// <returns> true if it succeeds, false if it fails.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		static bool LoadActor(const char *actorType, float xPos = 0.0, float yPos = 0.0);
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Retrieves the attribute given by name from the Actor.
-		/// 		  Usage: int hp = actor->GetAttribute<int>("hp");
-		/// 		  std::string name = actor->GetAttribute<string>("name");</summary>
-		///
-		/// <param name="name"> The name.</param>
-		///
-		/// <returns> The attribute.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		template <typename T> T GetAttribute(const std::string &name){
-			return *m_pAttributes->GetAttribute<T*>(name);
-		}
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Sets the Attribute given by name to the given value for the Actor.
-		/// 		  Usage: actor->SetAttribute<int>("hp",100);
-		/// 		  actor->SetAttribute<string>("name","Cloud");</summary>
-		///
-		/// <param name="name">  The name.</param>
-		/// <param name="value"> The value.</param>
-		///
-		/// <returns> true if it succeeds, false if it fails.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		template <typename T> bool SetAttribute(const std::string &name, const T &value){
-			m_pAttributes->SetAttribute(name,value);
-			return true;
-		}
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Mouse left click.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void MouseLeftClick();
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Gets the type of Actor.</summary>
-		///
-		/// <returns> The type.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		const std::string &GetType() override {return m_sActorType;}
+		const std::string &GetType() override { return m_sActorType; }
+		TextureAtlas *GetTextureAtlas() const { return m_pTextureAtlas; }
+		SpriteAnimation *GetSprite() const { return m_pSprite; }
+		AIType *GetAIType() const { return m_pAIType; }
+		Attributes *GetAttributes() const { return m_pAttributes; }
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Gets the texture atlas of this Actor.</summary>
-		///
-		/// <returns> null if it fails, else the texture atlas.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		TextureAtlas *GetTextureAtlas();
+		// Movement & animation
+		void MoveTo(float x, float y);
+		void StopMoving();
+		bool IsMoving() const;
+		void SetSpeed(float speed);
+		float GetSpeed() const;
+
+		void PlayAnimation(const std::string& name);
+		void SetFacing(const std::string& dir);
+		std::string GetFacing() const;
+		void SetAction(const std::string& action);
+		std::string GetAction() const;
+		std::string GetCurrentAnimation() const;
+		std::vector<std::string> GetAnimationNames() const;
+
+		// Rendering & shaders
+		void SetShader(const std::string& vertPath, const std::string& fragPath);
+		const std::string& GetShaderVert() const { return m_sShaderVert; }
+		const std::string& GetShaderFrag() const { return m_sShaderFrag; }
+		void SetBlendMode(int blendMode);
+		void SetBlendModeByName(const std::string& name);
+		std::string GetBlendModeName() const;
+
+		// Scripting & behavior flags
+		void SetScript(const std::string& scriptPath);
+		bool LoadScriptEnvironment();
+		void SetUseDefaultInput(bool enabled) { m_bUseDefaultInput = enabled; }
+		bool GetUseDefaultInput() const { return m_bUseDefaultInput; }
+		void SetUseDefaultAI(bool enabled) { m_bUseDefaultAI = enabled; }
+		bool GetUseDefaultAI() const { return m_bUseDefaultAI; }
+
+		std::vector<Actor*> GetNearbyActors() const;
 
 	protected:
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Destructor.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		~Actor();
+		~Actor() override;
 
 	private:
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Default constructor.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		Actor();
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Copy constructor.</summary>
-		///
-		/// <param name="other"> The other.</param>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		Actor(const Actor &other);
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Loads the XML data file for this Actor.</summary>
-		///
-		/// <param name="xmlDocument"> The XML document.</param>
-		///
-		/// <returns> true if it succeeds, false if it fails.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		bool LoadXML(std::string &xmlDocument);
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> The AI routine for this Actor.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
+		bool LoadXML(const std::string &xmlDocument);
 		void AIRoutine();
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Updates this object.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void Update() override;
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Check for collisions with this object.</summary>
-		///
-		/// <param name="prePosition"> [in,out] The pre position.</param>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
+		void OnAdd() override;
+		void OnRemove() override;
 		void CheckCollisions(glm::vec2 &prePosition);
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Input checks to determine if any need handled by this Actor.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void InputChecks() override;
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Animates this object.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		//void Animate();
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Detect other Actor objects nearby.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void DetectOthers();
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Checks the attitude of other Actors.</summary>
-		///
-		/// <param name="otherActor"> The other actor.</param>
-		///
-		/// <returns> .</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		std::string CheckAttitude(const Actor *otherActor) const;
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Copies this object.</summary>
-		///
-		/// <param name="newActor"> [in,out] If non-null, the new actor.</param>
-		/// <param name="other">    Another instance to copy.</param>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
 		static void Copy(Actor &newActor, const Actor &other);
 
-		// Actor properties
-
-		/// <summary> The pointer to the sprite associated with this Actor </summary>
-		SpriteAnimation *m_pSprite;
-
-		/// <summary> Pointer to the AI type assigned to this Actor </summary>
-		AIType *m_pAIType;
-		
-		/// <summary> The Actor's type which is populated from the Actor's XML file. (The Root Node Value) </summary>
+		SpriteAnimation *m_pSprite = nullptr;
+		AIType *m_pAIType = nullptr;
 		std::string m_sActorType;
-
-		/// <summary> The Actor's dynamic attributes from the Actor's XML file. </summary>
-		Attributes *m_pAttributes;
-
-		/// <summary> The pointer to the texture atlas associated with this Actor </summary>
-		TextureAtlas *m_pTextureAtlas;
-
-		/// <summary> A list of Actors that are in the vicinity of this Actor </summary>
+		Attributes *m_pAttributes = nullptr;
+		TextureAtlas *m_pTextureAtlas = nullptr;
 		std::list<Object*> nearbyPawns;
+
+		// Per-instance Lua scripting state
+		sol::environment m_scriptEnv;
+		bool m_bScriptLoaded = false;
+		bool m_bUseDefaultInput = true;
+		bool m_bUseDefaultAI = true;
+
+		// Tracked for scene serialization
+		std::string m_sShaderVert;
+		std::string m_sShaderFrag;
 	};
 };
-#endif
+#endif

@@ -51,27 +51,45 @@ glm::vec2 Input::GetMousePosition() const{
 }
 
 bool Input::IsMouseButtonHeld(MouseButton mouseButton) const{
-	return (m_pFramework->m_bMouseButtons[mouseButton]) ? true:false;
+	if (mouseButton <= MOUSE_BUTTON_UNDEFINED || mouseButton >= MOUSE_BUTTON_MAX) return false;
+	return currentMouseButtons[mouseButton];
 }
 
 bool Input::IsMouseButtonReleased(MouseButton mouseButton) const{
-	return !(currentMouseButtons[mouseButton]) ? true:false;
+	if (mouseButton <= MOUSE_BUTTON_UNDEFINED || mouseButton >= MOUSE_BUTTON_MAX) return false;
+	return !currentMouseButtons[mouseButton] && previousMouseButtons[mouseButton];
 }
 
 bool Input::IsMouseButtonPressed(MouseButton mouseButton) const{
-	return (currentMouseButtons[mouseButton]) ? true:false;
+	if (mouseButton <= MOUSE_BUTTON_UNDEFINED || mouseButton >= MOUSE_BUTTON_MAX) return false;
+	return currentMouseButtons[mouseButton] && !previousMouseButtons[mouseButton];
 }
 
 bool Input::IsKeyPressed(const SDL_KeyboardEvent& KeyCode) const{
-	return currentKeys[KeyCode.key] && !previousKeys[KeyCode.key];
+	return IsScancodePressed(KeyCode.scancode);
 }
 
 bool Input::IsKeyReleased(const SDL_KeyboardEvent& KeyCode) const{
-	return !currentKeys[KeyCode.key] && previousKeys[KeyCode.key];
+	return IsScancodeReleased(KeyCode.scancode);
 }
 
 bool Input::IsKeyHeld(const SDL_KeyboardEvent& KeyCode) const{
-	return currentKeys[KeyCode.key];
+	return IsScancodeHeld(KeyCode.scancode);
+}
+
+bool Input::IsScancodeHeld(SDL_Scancode scancode) const{
+	if (scancode < 0 || static_cast<int>(scancode) >= KEY_MAX) return false;
+	return currentKeys[static_cast<int>(scancode)];
+}
+
+bool Input::IsScancodePressed(SDL_Scancode scancode) const{
+	if (scancode < 0 || static_cast<int>(scancode) >= KEY_MAX) return false;
+	return currentKeys[static_cast<int>(scancode)] && !previousKeys[static_cast<int>(scancode)];
+}
+
+bool Input::IsScancodeReleased(SDL_Scancode scancode) const{
+	if (scancode < 0 || static_cast<int>(scancode) >= KEY_MAX) return false;
+	return !currentKeys[static_cast<int>(scancode)] && previousKeys[static_cast<int>(scancode)];
 }
 
 void Input::OnEvent(){

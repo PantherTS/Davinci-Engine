@@ -39,19 +39,13 @@ bool Game::LoadMainMenu()
         return true;
     }
 
-    if (!dengine()->RunScript("gui_init.lua")) {
-        dengine()->Engine_Log("Main Menu Failed to Load!");
+    if (!dengine()->LoadScene("main_menu")) {
+        dengine()->Engine_Log("Main Menu Scene Failed to Load!");
         m_menuLoaded = false;
         return false;
     }
 
-    if (!dengine()->RunScript("gui_mainmenu.lua")) {
-        dengine()->Engine_Log("Main Menu Failed to Load!");
-        m_menuLoaded = false;
-        return false;
-    }
-
-    dengine()->Engine_Log("Main Menu Loaded Successfully.");
+    dengine()->Engine_Log("Main Menu Scene Loaded Successfully.");
     m_menuLoaded = true;
     return true;
 }

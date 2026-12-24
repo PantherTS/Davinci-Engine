@@ -78,17 +78,33 @@ void SpriteAnimation::Stop(const std::string& name)
 
 void SpriteAnimation::Render(const glm::mat4& vp, const glm::mat4& model)
 {
+	if (!texture) return;
+
 	// 1. Animation Logic (Calculating which frame to show)
-	if (animation)
+	if (!animation && !m_sDefaultAnimation.empty())
+	{
+		if (m_sCurrentAction.empty())
+		{
+			m_sCurrentAction = GetActionFromAnimation(m_sDefaultAnimation);
+		}
+		if (facingDirection == INVALID_DIR)
+		{
+			facingDirection = GetFacingDirFromAnimation(m_sDefaultAnimation);
+		}
+		const std::string dir = GetFacingDirectionName();
+		Play(dir.empty() ? m_sDefaultAnimation : (m_sCurrentAction + "_" + dir));
+	}
+
+	if (animation && m_pTextureAtlas)
 	{
 		std::ostringstream oss;
 		if (!m_bIsMoving && animation->end != 0) {
 			const size_t index = m_sLastAnimationName.rfind("_");
-			std::string dir = m_sLastAnimationName.substr(index + 1);
-			std::string action = GetActionFromAnimation(m_sDefaultAnimation);
+			std::string dir = (index != std::string::npos) ? m_sLastAnimationName.substr(index + 1) : GetFacingDirectionName();
+			std::string action = !m_sDefaultAnimation.empty() ? GetActionFromAnimation(m_sDefaultAnimation) : m_sCurrentAction;
 			m_sCurrentAction = action;
 			Play(action + "_" + dir);
-			oss << animation->name;
+			oss << (animation ? animation->name : m_sDefaultAnimation);
 		}
 		else {
 			if (animation->end != 0) {
@@ -122,13 +138,14 @@ void SpriteAnimation::Render(const glm::mat4& vp, const glm::mat4& model)
 	}
 
 	// 2. Call the cleaned Renderer
-	// We pass 'vp' and 'model' separately as per our new QuadRenderer::DrawQuad signature
 	QuadRenderer::DrawQuad(
 		vp,
 		model,
 		texture->GetTextureID(),
 		uvOffset,
-		uvScale
+		uvScale,
+		m_pShader,
+		blend
 	);
 }
 
@@ -144,8 +161,29 @@ Animation* SpriteAnimation::GetAnimation(const std::string& name)
 	return lastAnimation;
 }
 
+std::string SpriteAnimation::GetCurrentAnimationName() const
+{
+	return animation ? animation->name : "";
+}
+
+std::vector<std::string> SpriteAnimation::GetAnimationNames() const
+{
+	std::vector<std::string> names;
+	names.reserve(animations.size());
+	for (const auto& anim : animations)
+	{
+		names.push_back(anim.name);
+	}
+	return names;
+}
+
 void SpriteAnimation::Animate()
 {
+	if (m_sCurrentAction.empty() && !m_sDefaultAnimation.empty())
+	{
+		m_sCurrentAction = GetActionFromAnimation(m_sDefaultAnimation);
+	}
+
 	switch (facingDirection)
 	{
 	case NORTH: {
@@ -282,6 +320,12 @@ SpriteAnimation* SpriteAnimation::Load(tinyxml2::XMLElement* element, TextureAtl
 		xmlFileNodeAnimationEntry.Read("name", name);
 		if (name == "default") {
 			xmlFileNodeAnimationEntry.Read("value", m_pSpriteAnimation->m_sDefaultAnimation);
+			if (!m_pSpriteAnimation->m_sDefaultAnimation.empty())
+			{
+				m_pSpriteAnimation->m_sCurrentAction = m_pSpriteAnimation->GetActionFromAnimation(m_pSpriteAnimation->m_sDefaultAnimation);
+				m_pSpriteAnimation->facingDirection = m_pSpriteAnimation->GetFacingDirFromAnimation(m_pSpriteAnimation->m_sDefaultAnimation);
+				m_pSpriteAnimation->lastFacingDirection = m_pSpriteAnimation->facingDirection;
+			}
 		}
 		else {
 			xmlFileNodeAnimationEntry.Read("start", start);

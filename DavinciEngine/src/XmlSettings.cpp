@@ -1,5 +1,6 @@
 #include "XmlSettings.h"
 #include "TXMLWrapper.h"
+#include "Framework.h"
 
 namespace DavinciEngine{
 
@@ -10,7 +11,7 @@ namespace DavinciEngine{
 	*		Class constructor. Opens up the xml file we will be	*
 	*	working with in this class.								*
 	************************************************************/
-	XmlSettings::XmlSettings ( void ) : xmlObj("settings.xml"){
+	XmlSettings::XmlSettings ( void ) : xmlObj(Framework::GetInstance()->ResolveContentPath("settings.xml")){
 	}
 
 	/************************************************************
@@ -27,7 +28,8 @@ namespace DavinciEngine{
 	************************************************************/
 	XmlSettings* XmlSettings::GetInstance ( void ) {
 		if (!m_XmlSettings) {
-			if(!Verify_Exists("settings.xml",false)){
+			std::string settingsPath = Framework::GetInstance()->ResolveContentPath("settings.xml");
+			if(!Verify_Exists(settingsPath.c_str(),false)){
 				XmlSettings::DefaultSettings();
 			}
 
@@ -71,7 +73,7 @@ namespace DavinciEngine{
 		window->SetAttribute("bpp", 32);
 		window->SetAttribute("screen", 0);
 		pRoot->InsertEndChild(window);
-		doc.SaveFile( "settings.xml" );
+		doc.SaveFile(Framework::GetInstance()->ResolveContentPath("settings.xml").c_str());
 	}
 
 	//***********************************************************
@@ -127,7 +129,7 @@ namespace DavinciEngine{
 		window->SetAttribute("bpp", this->bpp);
 		window->SetAttribute("screen", this->fullscreen);
 		pRoot->InsertEndChild(window);
-		doc.SaveFile( "settings.xml" );	
+		doc.SaveFile(Framework::GetInstance()->ResolveContentPath("settings.xml").c_str());
 	}
 
 	/************************************************************

@@ -22,12 +22,13 @@ void TextureAsset::Load(const std::string &filename, FilterType filter, bool rep
 	this->repeatY = repeatY;
 	m_sFilename = filename;
 	std::string cPath = Framework::GetInstance()->GetDefaultContentPath();
-	m_sFilename = m_sFilename.replace(0,cPath.length(),"");
+	if (m_sFilename.rfind(cPath, 0) == 0)
+	{
+		m_sFilename.erase(0, cPath.length());
+	}
 
 	glGenTextures(1, &m_textureID);
 	glBindTexture(GL_TEXTURE_2D, m_textureID);
-
-	glEnable(GL_TEXTURE_2D);
 
 	// Choose GL_NEAREST
 	unsigned int glMagFilter = GL_NEAREST;
@@ -58,8 +59,8 @@ void TextureAsset::Load(const std::string &filename, FilterType filter, bool rep
 
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
-		// Delete the pixel data since we've generated the texture in video memory already.
-		delete data;
+		// Free the pixel data allocated by stbi_load now that it's uploaded to GPU memory.
+		stbi_image_free(data);
 
 		glGenerateMipmap(GL_TEXTURE_2D);
 

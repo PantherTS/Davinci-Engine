@@ -14,23 +14,23 @@ namespace DavinciEngine
 		XMLFileNode();
 		XMLFileNode(tinyxml2::XMLElement *element);
 
-		void Write(const std::string &name, const int &value);
-		void Write(const std::string &name, const float &value);
-		void Write(const std::string &name, const double &value);
-		void Write(const std::string &name, const char *&value);
-		void Write(const std::string &name, const std::string &value);
-		void Write(const std::string &name, const glm::vec2 &value);
+		void Write(const std::string &name, const int &value) override;
+		void Write(const std::string &name, const float &value) override;
+		void Write(const std::string &name, const double &value) override;
+		void Write(const std::string &name, const char *&value) override;
+		void Write(const std::string &name, const std::string &value) override;
+		void Write(const std::string &name, const glm::vec2 &value) override;
 		//void Write(const std::string &name, const Color &value);
-		void Write(const std::string &name, const bool &value);
+		void Write(const std::string &name, const bool &value) override;
 
-		void Read(const std::string &name, int &value);
-		void Read(const std::string &name, float &value);
-		void Read(const std::string &name, double &value);
-		void Read(const std::string &name, char *&value);
-		void Read(const std::string &name, std::string &value);
-		void Read(const std::string &name, glm::vec2 &value);
+		void Read(const std::string &name, int &value) override;
+		void Read(const std::string &name, float &value) override;
+		void Read(const std::string &name, double &value) override;
+		void Read(const std::string &name, char *&value) override;
+		void Read(const std::string &name, std::string &value) override;
+		void Read(const std::string &name, glm::vec2 &value) override;
 		//void Read(const std::string &name, Color &value);
-		void Read(const std::string &name, bool &value);
+		void Read(const std::string &name, bool &value) override;
 
 		tinyxml2::XMLElement *element;
 	};

@@ -1,6 +1,7 @@
 #include "AIType.h"
 #include "LowLevelSystem.h"
 #include "TXMLWrapper.h"
+#include "Framework.h"
 #include "tinyxml2.h"
 
 namespace DavinciEngine{
@@ -74,10 +75,11 @@ namespace DavinciEngine{
 			return new AIType(*m_mapAITypesIter->second);
 		}
 		else{
-			if(!m_bAILoaded && AI_Load("assets/ai/aitypes.xml")){
+			std::string aiPath = Framework::GetInstance()->ResolveContentPath("assets/ai/aitypes.xml");
+			if(!m_bAILoaded && AI_Load(aiPath.c_str())){
 				return AI_GetAIType(AITypeName);
 			}
-			Error("AITypes could not be loaded from assets/ai/aitypes.xml.");
+			Error("AITypes could not be loaded from %s.", aiPath.c_str());
 			return nullptr;
 		}
 	}

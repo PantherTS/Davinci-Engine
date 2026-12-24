@@ -1,17 +1,18 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <Player>
 	<Attributes>
-		<AttributeEntry type="0" name="hp" value="100" />
+		<AttributeEntry type="0" name="hp" value="1000" />
 		<AttributeEntry type="1" name="name" value="Travis" />
 		<AttributeEntry type="0" name="mp" value="200" />
 		<AttributeEntry type="0" name="xp" value="1000" />
 		<AttributeEntry type="0" name="level" value="2" />
-		<AttributeEntry type="3" name="speed" value="1" />
+		<AttributeEntry type="3" name="speed" value="5.0" />
 	</Attributes>
 	<Tags>
 		<TagEntry name="PLAYER" />
 		<TagEntry name="ACTOR" />
 	</Tags>
+  <Shader vert="assets/shaders/textured_quad.vert" frag="assets/shaders/arcane_glow.frag" />
 	<TextureAtlas image="assets/textures/actors/black_mage.png" width="1024" height="1024">
 		<TextureAtlasEntry name="standing_e" coords="0 0 96 96"/>
 		<TextureAtlasEntry name="standing_n" coords="96 0 96 96"/>

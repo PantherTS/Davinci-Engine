@@ -114,6 +114,10 @@ add_library(DavinciEngine SHARED
 
 target_compile_definitions(DavinciEngine PRIVATE DAVINCIENGINE_EXPORTS)
 
+if (MSVC)
+    target_compile_options(DavinciEngine PRIVATE /bigobj)
+endif()
+
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
     ${ENGINE_SOURCES}
     ${ENGINE_HEADERS}

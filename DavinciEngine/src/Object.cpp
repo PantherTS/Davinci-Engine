@@ -106,8 +106,24 @@ namespace DavinciEngine {
 
 	void Object::Render(const glm::mat4& vp)
 	{
+		if (!m_bIsVisible)
+			return;
 		if (m_pGraphic)
 			m_pGraphic->Render(vp, GetModelMatrix());
+	}
+
+	void Object::SetLayer(int layer)
+	{
+		if (m_iLayer == layer)
+			return;
+		if (m_pScene != nullptr)
+		{
+			m_pScene->SetObjectLayer(this, layer);
+		}
+		else
+		{
+			m_iLayer = layer;
+		}
 	}
 
 	glm::mat4 Object::GetModelMatrix() const

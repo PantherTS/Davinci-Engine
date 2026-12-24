@@ -68,7 +68,7 @@ TextureAsset* AssetManager::RequestTexture(const std::string &filename, FilterTy
 
 ShaderAsset* AssetManager::RequestShader(const std::string& vert, const std::string& frag)
 {
-	std::string key = vert + frag;
+	std::string key = vert + "|" + frag;
 
 	ShaderAsset* asset = (ShaderAsset*)GetAssetByFilename(key);
 

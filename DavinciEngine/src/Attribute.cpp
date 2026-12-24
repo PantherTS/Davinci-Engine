@@ -132,30 +132,79 @@ Attributes::~Attributes(){
 
 bool Attributes::SetAttribute(const std::string &name, const int &value)
 {
-	Attribute *att = entries[name];
-	att->baseAttrib.m_iValue = value;
+	auto it = entries.find(name);
+	if (it == entries.end())
+	{
+		entries[name] = new Attribute(INT, name, value);
+		return true;
+	}
+	it->second->m_pAttribType = INT;
+	it->second->baseAttrib.m_iValue = value;
 	return true;
 }
 
 bool Attributes::SetAttribute(const std::string &name, char *&value)
 {
-	Attribute *att = entries[name];
-	att->baseAttrib.m_pcValue = value;
+	auto it = entries.find(name);
+	if (it == entries.end())
+	{
+		entries[name] = new Attribute(CHARACTER, name, value);
+		return true;
+	}
+	if (it->second->m_pAttribType == CHARACTER && it->second->baseAttrib.m_pcValue != nullptr)
+	{
+		free(it->second->baseAttrib.m_pcValue);
+	}
+	it->second->m_pAttribType = CHARACTER;
+	it->second->baseAttrib.m_pcValue = value ? _strdup(value) : nullptr;
 	return true;
 }
 
 bool Attributes::SetAttribute(const std::string &name, const float &value)
 {
-	Attribute *att = entries[name];
-	att->baseAttrib.m_fValue = value;
+	auto it = entries.find(name);
+	if (it == entries.end())
+	{
+		entries[name] = new Attribute(FLOAT, name, value);
+		return true;
+	}
+	it->second->m_pAttribType = FLOAT;
+	it->second->baseAttrib.m_fValue = value;
 	return true;
 }
 
 bool Attributes::SetAttribute(const std::string &name, const double &value)
 {
-	Attribute *att = entries[name];
-	att->baseAttrib.m_dValue = value;
+	auto it = entries.find(name);
+	if (it == entries.end())
+	{
+		entries[name] = new Attribute(DOUBLE, name, value);
+		return true;
+	}
+	it->second->m_pAttribType = DOUBLE;
+	it->second->baseAttrib.m_dValue = value;
 	return true;
+}
+
+bool Attributes::SetAttributeString(const std::string &name, const std::string &value)
+{
+	char* temp = const_cast<char*>(value.c_str());
+	return SetAttribute(name, temp);
+}
+
+bool Attributes::HasAttribute(const std::string &name) const
+{
+	return entries.find(name) != entries.end();
+}
+
+AttributeType Attributes::GetAttributeType(const std::string &name) const
+{
+	auto it = entries.find(name);
+	if (it == entries.end())
+	{
+		return INVALID;
+	}
+	return it->second->m_pAttribType;
 }
 
 void Attributes::Save(tinyxml2::XMLDocument *document)

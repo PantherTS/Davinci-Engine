@@ -99,10 +99,18 @@ Sprite::Sprite(const Sprite& other)
     this->uvScale = other.uvScale;
     this->uvOffset = other.uvOffset;
     this->size = other.size;
+    this->blend = other.blend;
+    this->m_sCurrentAction = other.m_sCurrentAction;
+    this->m_sLastAction = other.m_sLastAction;
+    SetShader(other.m_pShader);
 
     if (other.texture)
     {
-        texture = AssetManager::GetInstance()->RequestTexture(other.texture->m_sFilename);
+        texture = AssetManager::GetInstance()->RequestTexture(
+            other.texture->m_sFilename,
+            other.texture->filter,
+            other.texture->repeatX,
+            other.texture->repeatY);
         if (texture) this->textureID = texture->GetTextureID();
     }
 }
@@ -124,7 +132,9 @@ void Sprite::Render(const glm::mat4& vp, const glm::mat4& model) {
         model,
         texture->GetTextureID(),
         uvOffset,
-        uvScale
+        uvScale,
+        m_pShader,
+        blend
     );
 }
 
@@ -179,6 +189,45 @@ void Sprite::Move(glm::vec2& position)
 
         position.x = glm::clamp(position.x, halfW, (float)Window::GetInstance()->GetWidth() - halfW);
         position.y = glm::clamp(position.y, halfH, (float)Window::GetInstance()->GetHeight() - halfH);
+    }
+}
+
+void Sprite::StopMoving()
+{
+    m_bIsMoving = false;
+    m_vec2Direction = glm::vec2(0.0f);
+}
+
+void Sprite::SetFacingDirection(Direction dir)
+{
+    facingDirection = dir;
+}
+
+void Sprite::SetFacingDirectionByName(const std::string& dir)
+{
+    if (dir == "n" || dir == "N" || dir == "north")           facingDirection = NORTH;
+    else if (dir == "ne" || dir == "NE" || dir == "northeast") facingDirection = NORTHEAST;
+    else if (dir == "e" || dir == "E" || dir == "east")       facingDirection = EAST;
+    else if (dir == "se" || dir == "SE" || dir == "southeast") facingDirection = SOUTHEAST;
+    else if (dir == "s" || dir == "S" || dir == "south")      facingDirection = SOUTH;
+    else if (dir == "sw" || dir == "SW" || dir == "southwest") facingDirection = SOUTHWEST;
+    else if (dir == "w" || dir == "W" || dir == "west")       facingDirection = WEST;
+    else if (dir == "nw" || dir == "NW" || dir == "northwest") facingDirection = NORTHWEST;
+}
+
+std::string Sprite::GetFacingDirectionName() const
+{
+    switch (facingDirection)
+    {
+    case NORTH:     return "n";
+    case NORTHEAST: return "ne";
+    case EAST:      return "e";
+    case SOUTHEAST: return "se";
+    case SOUTH:     return "s";
+    case SOUTHWEST: return "sw";
+    case WEST:      return "w";
+    case NORTHWEST: return "nw";
+    default:        return "";
     }
 }
 

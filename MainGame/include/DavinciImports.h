@@ -40,8 +40,10 @@ namespace DavinciEngine{
 		void Engine_Error(const char *error);
 		void Engine_FatalError(const char *fatal_error);
 
-		// Game Object Functions
+		// Game Object / Scene Functions
 		void ClearScene();
+		bool LoadScene(const char *sceneNameOrPath);
+		bool SaveScene(const char *scenePath);
 		bool LoadActor(const char *type, float xPos, float yPos);
 		
 	};

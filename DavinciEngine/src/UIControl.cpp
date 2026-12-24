@@ -45,7 +45,9 @@ void UIControl::Render(const glm::mat4& projection)
             model,
             m_pGraphic->GetTextureID(),
             glm::vec2(0.0f, 0.0f),
-            glm::vec2(1.0f, 1.0f)
+            glm::vec2(1.0f, 1.0f),
+            m_pGraphic->GetShader(),
+            m_pGraphic->blend
         );
     }
 }

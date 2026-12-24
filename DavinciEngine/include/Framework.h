@@ -171,6 +171,15 @@ namespace DavinciEngine {
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		std::string GetDefaultContentPath() noexcept;
 
+		////////////////////////////////////////////////////////////////////////////////////////////////////
+		/// <summary> Resolves a relative content path against the executable content directory.</summary>
+		///
+		/// <param name="relativePath"> Relative or absolute path.</param>
+		///
+		/// <returns> Resolved filesystem path.</returns>
+		////////////////////////////////////////////////////////////////////////////////////////////////////
+		std::string ResolveContentPath(const std::string& relativePath) const noexcept;
+
 		/// <summary> Array holding boolean values for the KeyCode keys </summary>
 		bool m_bKeys[KEY_MAX] = { false };
 

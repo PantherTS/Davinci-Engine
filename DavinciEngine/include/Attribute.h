@@ -16,7 +16,7 @@ namespace DavinciEngine{
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	/// <summary> Values that represent AttributeType. </summary>
 	////////////////////////////////////////////////////////////////////////////////////////////////////
-	enum AttributeType{INVALID=-1,INT=0,CHARACTER,FLOAT,DOUBLE};
+	enum AttributeType{INVALID=-1,INT=0,CHARACTER,DOUBLE,FLOAT};
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 	/// <summary> Attributes are multiple types of variables that store numerical
@@ -180,6 +180,10 @@ namespace DavinciEngine{
 		/// <returns> true if it succeeds, false if it fails.</returns>
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		bool SetAttribute(const std::string &name, const double &value);
+
+		bool SetAttributeString(const std::string &name, const std::string &value);
+		bool HasAttribute(const std::string &name) const;
+		AttributeType GetAttributeType(const std::string &name) const;
 
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		/// <summary> Retrieves an attribute of the Actor given the Attribute name.

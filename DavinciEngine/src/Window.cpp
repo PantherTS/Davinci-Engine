@@ -119,8 +119,9 @@ bool Window::OGLInit()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	// Optional: enable backface culling (modern way)
-	glEnable(GL_CULL_FACE);
-	glCullFace(GL_BACK);
+	glDisable(GL_CULL_FACE);
+	//glEnable(GL_CULL_FACE);
+	//glCullFace(GL_BACK);
 
 	// Depth (disabled for 2D, fine for now)
 	glDisable(GL_DEPTH_TEST);

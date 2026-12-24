@@ -170,22 +170,10 @@ namespace DavinciEngine{
 		void Engine_FatalError(const char *fatal_error);
 
 
-		// Game Object Functions (The following are going to be moving to pure LUA driven functions)
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Clears the scene.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
+		// Game Object / Scene Functions
 		void ClearScene();
-
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Loads an actor.</summary>
-		///
-		/// <param name="type"> The type of actor to load.</param>
-		/// <param name="xPos"> The x coordinate position.</param>
-		/// <param name="yPos"> The y coordinate position.</param>
-		///
-		/// <returns> true if it succeeds, false if it fails.</returns>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
+		bool LoadScene(const char *sceneNameOrPath);
+		bool SaveScene(const char *scenePath);
 		bool LoadActor(const char *type, float xPos, float yPos);
 	};
 }

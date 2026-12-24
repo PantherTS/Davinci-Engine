@@ -6,7 +6,7 @@ in vec2 v_UV;
 // Output color to the framebuffer
 layout (location = 0) out vec4 f_Color;
 
-// Texture sampler - Location 4 matches glUniform1i(4, 0)
+// Texture sampler bound to texture unit 0
 layout (location = 4) uniform sampler2D uTexture;
 
 void main()
