@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Scene name="main_menu" script="scripts/gui_mainmenu.lua">
+<Scene name="main_menu" script="scripts/mainmenu.lua">
 	<Camera x="0" y="0" rotation="0" scaleX="1" scaleY="1" />
 	<Actors>
 		<Actor type="Player" name="Actor_Player" x="512" y="350" layer="1" facing="s" />

@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <Player>
 	<Attributes>
-		<AttributeEntry type="0" name="hp" value="1000" />
-		<AttributeEntry type="1" name="name" value="Travis" />
-		<AttributeEntry type="0" name="mp" value="200" />
-		<AttributeEntry type="0" name="xp" value="1000" />
-		<AttributeEntry type="0" name="level" value="2" />
-		<AttributeEntry type="3" name="speed" value="5.0" />
+		<AttributeEntry type="0" name="hp" value="100" />
+		<AttributeEntry type="1" name="name" value="Gandalf" />
+		<AttributeEntry type="0" name="mp" value="100" />
+		<AttributeEntry type="0" name="xp" value="0" />
+		<AttributeEntry type="0" name="level" value="1" />
+		<AttributeEntry type="3" name="speed" value="1.0" />
 	</Attributes>
 	<Tags>
 		<TagEntry name="PLAYER" />
