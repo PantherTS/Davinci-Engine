@@ -104,7 +104,7 @@ file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
 )
 
 file(GLOB_RECURSE ENGINE_HEADERS CONFIGURE_DEPENDS
-    include/*.h
+    src/*.h
 )
 
 add_library(DavinciEngine SHARED
@@ -118,14 +118,14 @@ if (MSVC)
     target_compile_options(DavinciEngine PRIVATE /bigobj)
 endif()
 
-source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES
     ${ENGINE_SOURCES}
     ${ENGINE_HEADERS}
 )
 
-file(GLOB_RECURSE THIRDPARTY_SOURCES
-    thirdparty/*.cpp
-    thirdparty/*.c
+file(GLOB_RECURSE THIRDPARTY_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/*.c"
 )
 
 add_library(glad STATIC ${THIRDPARTY_SOURCES})
@@ -135,7 +135,7 @@ add_library(glad STATIC ${THIRDPARTY_SOURCES})
 # -------------------------
 
 target_include_directories(DavinciEngine PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${stb_SOURCE_DIR}
     ${sol2_SOURCE_DIR}/include
 )

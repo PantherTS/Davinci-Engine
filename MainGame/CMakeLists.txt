@@ -34,6 +34,6 @@ add_custom_command(TARGET MainGame POST_BUILD
 add_custom_command(TARGET MainGame POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E remove_directory "$<TARGET_FILE_DIR:MainGame>/scripts"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/MainGame/scripts"
-        "$<TARGET_FILE_DIR:MainGame>/scripts"
+        ${CMAKE_SOURCE_DIR}/MainGame/scripts
+        $<TARGET_FILE_DIR:MainGame>/scripts
 )
