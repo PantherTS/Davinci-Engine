@@ -1,5 +1,5 @@
 #include "glad/gl.h"
-#include "graphics/Graphic.h"
+#include "graphics/Renderer.h"
 #include "platform/Window.h"
 #include "serialization/XmlSettings.h"
 #include <memory>
@@ -17,7 +17,22 @@ Window::~Window()
 
 void Window::Destroy()
 {
-	// Delete the window object
+	if (!m_pWindow)
+	{
+		return;
+	}
+
+	if (m_pWindow->m_GLContext)
+	{
+		SDL_GL_DestroyContext(m_pWindow->m_GLContext);
+		m_pWindow->m_GLContext = nullptr;
+	}
+	if (m_pWindow->m_pScreen)
+	{
+		SDL_DestroyWindow(m_pWindow->m_pScreen);
+		m_pWindow->m_pScreen = nullptr;
+	}
+
 	delete m_pWindow;
 	m_pWindow = nullptr;
 	SDL_Quit();
@@ -28,12 +43,8 @@ Window* Window::NewWindow(const std::string& title, int width, int height, int b
 	if (!m_pWindow) {
 		m_pWindow = new Window(title, width, height, bpp, fullscreen);
 
-		if (!m_pWindow->SDLInit()) {
-			delete m_pWindow;
-			return nullptr;
-		}
-		if (!m_pWindow->OGLInit()) {
-			delete m_pWindow;
+		if (!m_pWindow->SDLInit() || !m_pWindow->OGLInit()) {
+			m_pWindow->Destroy();
 			return nullptr;
 		}
 	}
@@ -111,27 +122,6 @@ bool Window::OGLInit()
 		return false;
 	}
 
-	// Set viewport
-	glViewport(0, 0, m_iWidth, m_iHeight);
-
-	// Enable blending (still valid)
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	// Optional: enable backface culling (modern way)
-	glDisable(GL_CULL_FACE);
-	//glEnable(GL_CULL_FACE);
-	//glCullFace(GL_BACK);
-
-	// Depth (disabled for 2D, fine for now)
-	glDisable(GL_DEPTH_TEST);
-
-	// Clear color
-	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-
-	// Clear once
-	glClear(GL_COLOR_BUFFER_BIT);
-
 	// Set the resolution scale for the current window
 	SetWindowScale(glm::vec2(1.0f, 1.0f));
 
@@ -153,12 +143,44 @@ void Window::SetWindowScale(const glm::vec2 scale)
 
 void Window::SetSize(int width, int height, bool fullscreen)
 {
+	if (width <= 0 || height <= 0)
+	{
+		Warning("Window::SetSize ignored invalid dimensions (%dx%d).", width, height);
+		return;
+	}
+
 	m_iHeight = height;
 	m_iWidth = width;
 	m_bFullscreen = fullscreen;
 
-	SDLInit();
-	OGLInit();
+	if (m_pScreen)
+	{
+		if (!SDL_SetWindowFullscreen(m_pScreen, m_bFullscreen))
+		{
+			Warning("Failed to change fullscreen mode: %s", SDL_GetError());
+		}
+		if (!SDL_SetWindowSize(m_pScreen, m_iWidth, m_iHeight))
+		{
+			Warning("Failed to resize window: %s", SDL_GetError());
+		}
+		SDL_SetWindowPosition(m_pScreen, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+
+		if (m_bFullscreen)
+		{
+			m_iFlags |= SDL_WINDOW_FULLSCREEN;
+		}
+		else
+		{
+			m_iFlags &= ~SDL_WINDOW_FULLSCREEN;
+		}
+	}
+
+	if (Renderer* renderer = Renderer::GetInstance())
+	{
+		renderer->SetViewport(m_iWidth, m_iHeight);
+	}
+
+	SetWindowCenter(glm::vec2(static_cast<float>(m_iWidth) * 0.5f, static_cast<float>(m_iHeight) * 0.5f));
 
 	XmlSettings::GetInstance()->SetWidth(m_iWidth);
 	XmlSettings::GetInstance()->SetHeight(m_iHeight);

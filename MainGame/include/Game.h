@@ -11,10 +11,8 @@ public:
 	static Game *GetInstance();
 	void Run();
 private:
-	Game( void ){};
-	~Game( void ){};
-	bool LoadMainMenu();
+	Game(void){};
+	~Game(void){};
 	static Game *m_WitchDoctor;
-	bool m_menuLoaded = false;
 };
-#endif
+#endif

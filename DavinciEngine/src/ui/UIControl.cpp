@@ -1,7 +1,7 @@
 #include "core/FileNode.h"
 #include "glad/gl.h"
 #include "graphics/Graphic.h"
-#include "graphics/QuadRenderer.h"
+#include "graphics/Renderer.h"
 #include "serialization/XMLFileNode.h"
 #include "ui/UIControl.h"
 #include <glm/glm.hpp>
@@ -40,7 +40,7 @@ void UIControl::Render(const glm::mat4& projection)
 
         // 3. Draw
         // Use 'projection' directly instead of camera 'vp' to keep UI static
-        QuadRenderer::DrawQuad(
+        Renderer::GetInstance()->DrawQuad(
             projection,
             model,
             m_pGraphic->GetTextureID(),

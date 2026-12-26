@@ -1,5 +1,5 @@
 #include "ui/GUI.h"
-#include "core/DavinciEngine.h"
+#include "core/ModeManager.h"
 #include "ui/CommandConsole.h"
 #include "platform/LowLevelSystem.h"
 #include "scripting/LUAModule.h"
@@ -37,7 +37,7 @@ GUI::GUI() : m_pInput( nullptr )
 // GUI Input Functions for SDL
 void GUI::OnExit()
 {
-	Davinci::Engine_GetInstance()->SetGameMode(0);
+	ModeManager::GetInstance()->SetMode(0);
 }
 
 // Render the GUI

@@ -31,6 +31,19 @@ AssetManager *AssetManager::GetInstance(){
 
 void AssetManager::Destroy(){
 	if(m_pAssetManager){
+		if (!m_pAssetManager->assetList.empty())
+		{
+			Warning("AssetManager::Destroy() cleaning up %zu remaining cached asset(s).", m_pAssetManager->assetList.size());
+			while (!m_pAssetManager->assetList.empty())
+			{
+				Asset* asset = m_pAssetManager->assetList.front();
+				m_pAssetManager->assetList.pop_front();
+				if (asset)
+				{
+					asset->Unload();
+				}
+			}
+		}
 		delete m_pAssetManager;
 		m_pAssetManager = NULL;
 	}

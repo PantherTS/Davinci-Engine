@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <regex>
 #include <string>
 
 using namespace DavinciEngine;
@@ -40,9 +39,9 @@ Actor::Actor()
 	: m_pAIType(nullptr), m_pSprite(nullptr), m_pTextureAtlas(nullptr), m_pAttributes(nullptr)
 {}
 
-Actor::Actor(const Actor& other)
+Actor::Actor(const Actor& other, const std::string& instanceName)
 {
-	Copy(*this, other);
+	Copy(*this, other, instanceName);
 }
 
 Actor::~Actor()
@@ -66,10 +65,10 @@ Actor::~Actor()
 	}
 }
 
-void Actor::Copy(Actor& newActor, const Actor& other)
+void Actor::Copy(Actor& newActor, const Actor& other, const std::string& instanceName)
 {
 	newActor.m_sActorType = other.m_sActorType;
-	newActor.m_sObjectName = Scene::GetInstance()->GetNewID("Actor_" + other.m_sActorType);
+	newActor.m_sObjectName = instanceName.empty() ? other.m_sActorType : instanceName;
 	newActor.m_pAttributes = other.m_pAttributes ? new Attributes(*other.m_pAttributes) : new Attributes();
 	newActor.m_pAIType = other.m_pAIType ? AIType::AI_GetAIType(other.m_pAIType->m_sName) : nullptr;
 	newActor.CopyTags(other);
@@ -96,7 +95,7 @@ void Actor::Copy(Actor& newActor, const Actor& other)
 	newActor.m_bUseDefaultAI = other.m_bUseDefaultAI;
 	newActor.m_sShaderVert = other.m_sShaderVert;
 	newActor.m_sShaderFrag = other.m_sShaderFrag;
-	Log("Actor duplicated successfully for actor type [%s].", newActor.m_sActorType.c_str());
+	Log("Actor duplicated successfully for actor type [%s] as '%s'.", newActor.m_sActorType.c_str(), newActor.m_sObjectName.c_str());
 }
 
 bool Actor::LoadActor(const char* actorType, float xPos, float yPos)
@@ -114,11 +113,13 @@ Actor* Actor::SpawnActor(const char* actorType, float xPos, float yPos, const ch
 
 	Log("Loading new actor type [%s].", actorType);
 
+	const bool hasInstanceName = (instanceName != nullptr && instanceName[0] != '\0');
 	Actor* pExisting = dynamic_cast<Actor*>(Scene::Duplicate(actorType));
 	Actor* pActor = nullptr;
 
 	if (pExisting == nullptr) {
 		pActor = new Actor();
+		pActor->m_sObjectName = hasInstanceName ? instanceName : actorType;
 		std::string file = actorType;
 		std::transform(file.begin(), file.end(), file.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 		std::string xmlPath = Framework::GetInstance()->ResolveContentPath("assets/actors/" + file + ".xml");
@@ -126,15 +127,14 @@ Actor* Actor::SpawnActor(const char* actorType, float xPos, float yPos, const ch
 			delete pActor;
 			return nullptr;
 		}
-		Log("XML file loaded successfully for actor type [%s].", pActor->m_sActorType.c_str());
+		if (!hasInstanceName && !pActor->m_sActorType.empty())
+		{
+			pActor->m_sObjectName = pActor->m_sActorType;
+		}
+		Log("XML file loaded successfully for actor type [%s] as '%s'.", pActor->m_sActorType.c_str(), pActor->m_sObjectName.c_str());
 	}
 	else {
-		pActor = new Actor(*pExisting);
-	}
-
-	if (instanceName != nullptr && instanceName[0] != '\0')
-	{
-		pActor->m_sObjectName = instanceName;
+		pActor = new Actor(*pExisting, hasInstanceName ? instanceName : pExisting->m_sActorType);
 	}
 
 	pActor->objectType = ACTOR;
@@ -155,12 +155,9 @@ bool Actor::LoadXML(const std::string& xmlDocument)
 	}
 
 	xmlObj.GetObjectName(&m_sActorType);
-	std::regex aType("player", std::regex_constants::icase);
-	if (std::regex_match(m_sActorType.begin(), m_sActorType.end(), aType)) {
-		m_sObjectName = "Actor_Player";
-	}
-	else {
-		m_sObjectName = Scene::GetInstance()->GetNewID("Actor_" + m_sActorType);
+	if (m_sObjectName.empty())
+	{
+		m_sObjectName = m_sActorType;
 	}
 
 	// Attributes (always allocate so Lua can attach custom attributes at runtime)
@@ -320,6 +317,10 @@ void Actor::OnAdd()
 	{
 		LUAModule::GetInstance()->CallHook(m_scriptEnv, "onCreate", this);
 	}
+	if (m_pSprite)
+	{
+		m_pSprite->UpdateFrame(0.0f);
+	}
 }
 
 void Actor::OnRemove()
@@ -355,15 +356,16 @@ void Actor::Update()
 		AIRoutine();
 	}
 
+	const float dt = static_cast<float>(Timer::GetInstance()->GetDeltaTime());
 	if (m_bScriptLoaded)
 	{
-		const float dt = static_cast<float>(Timer::GetInstance()->GetDeltaTime());
 		LUAModule::GetInstance()->CallHook(m_scriptEnv, "onUpdate", this, dt);
 	}
 
 	if (m_pSprite)
 	{
 		m_pSprite->Animate();
+		m_pSprite->UpdateFrame(dt);
 	}
 }
 

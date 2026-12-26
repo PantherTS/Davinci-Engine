@@ -81,7 +81,7 @@ namespace DavinciEngine{
 
 	private:
 		Actor();
-		Actor(const Actor &other);
+		Actor(const Actor &other, const std::string &instanceName = "");
 
 		bool LoadXML(const std::string &xmlDocument);
 		void AIRoutine();
@@ -92,7 +92,7 @@ namespace DavinciEngine{
 		void InputChecks() override;
 		void DetectOthers();
 		std::string CheckAttitude(const Actor *otherActor) const;
-		static void Copy(Actor &newActor, const Actor &other);
+		static void Copy(Actor &newActor, const Actor &other, const std::string &instanceName = "");
 
 		SpriteAnimation *m_pSprite = nullptr;
 		AIType *m_pAIType = nullptr;

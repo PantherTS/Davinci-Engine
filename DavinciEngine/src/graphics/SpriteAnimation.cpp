@@ -1,5 +1,3 @@
-#include "core/Timer.h"
-#include "graphics/QuadRenderer.h"
 #include "graphics/Sprite.h"
 #include "graphics/SpriteAnimation.h"
 #include "platform/LowLevelSystem.h"
@@ -76,11 +74,10 @@ void SpriteAnimation::Stop(const std::string& name)
 	}
 }
 
-void SpriteAnimation::Render(const glm::mat4& vp, const glm::mat4& model)
+void SpriteAnimation::UpdateFrame(float dt)
 {
 	if (!texture) return;
 
-	// 1. Animation Logic (Calculating which frame to show)
 	if (!animation && !m_sDefaultAnimation.empty())
 	{
 		if (m_sCurrentAction.empty())
@@ -108,45 +105,31 @@ void SpriteAnimation::Render(const glm::mat4& vp, const glm::mat4& model)
 		}
 		else {
 			if (animation->end != 0) {
-				oss << animation->name << (int)animation->frame;
+				oss << animation->name << static_cast<int>(animation->frame);
 			}
 			else {
 				oss << animation->name;
 			}
 		}
 
-		// Update Frame Counter
-		if (animation->isPlaying)
+		if (dt > 0.0f && animation->isPlaying)
 		{
-			animation->frame += animation->speed * static_cast<float>(Timer::GetInstance()->GetDeltaTime()) * 10.0f;
+			animation->frame += animation->speed * dt * 10.0f;
 			if (animation->frame > animation->end + 1) {
 				animation->frame = static_cast<float>(animation->start);
 			}
 		}
 
-		// Get UV coordinates from Atlas
-		TextureAtlasEntry* m_pCurrentEntry = m_pTextureAtlas->GetEntryByName(oss.str());
-		if (m_pCurrentEntry) {
-			uvOffset = m_pCurrentEntry->GetTextureOffset();
-			uvScale = m_pCurrentEntry->GetTextureScale();
+		TextureAtlasEntry* entry = m_pTextureAtlas->GetEntryByName(oss.str());
+		if (entry) {
+			uvOffset = entry->GetTextureOffset();
+			uvScale = entry->GetTextureScale();
 		}
 	}
 	else {
-		// Fallback for static sprites
 		uvOffset = glm::vec2(0.0f, 0.0f);
 		uvScale = glm::vec2(1.0f, 1.0f);
 	}
-
-	// 2. Call the cleaned Renderer
-	QuadRenderer::DrawQuad(
-		vp,
-		model,
-		texture->GetTextureID(),
-		uvOffset,
-		uvScale,
-		m_pShader,
-		blend
-	);
 }
 
 Animation* SpriteAnimation::GetAnimation(const std::string& name)
@@ -336,5 +319,6 @@ SpriteAnimation* SpriteAnimation::Load(tinyxml2::XMLElement* element, TextureAtl
 
 		xmlAnimationEntry = xmlAnimationEntry->NextSiblingElement("AnimationEntry");
 	}
+	m_pSpriteAnimation->UpdateFrame(0.0f);
 	return m_pSpriteAnimation;
 }

@@ -385,18 +385,31 @@ bool Scene::SaveSceneXML(const std::string& scenePath)
 
 void Scene::Add(Object* object)
 {
-	if (object)
+	if (!object)
 	{
-		if (object->m_pScene != nullptr)
-		{
-			Error("Trying to add an Object to a Scene, but the Object is already in a Scene!");
-		}
-		else
-		{
-			toAdd.insert(std::pair<std::string, Object*>(object->GetName(), object));
-			UpdateLayerList(object, false);
-		}
+		return;
 	}
+
+	if (object->m_pScene != nullptr)
+	{
+		Error("Trying to add Object '%s' to a Scene, but the Object is already in a Scene!", object->GetName().c_str());
+		return;
+	}
+
+	const std::string desiredName = object->GetName();
+	if (desiredName.empty())
+	{
+		object->m_sObjectName = MakeUniqueName("Object");
+		Warning("Added Object had an empty name; assigned '%s'.", object->m_sObjectName.c_str());
+	}
+	else if (IsNameInUse(desiredName))
+	{
+		object->m_sObjectName = MakeUniqueName(desiredName);
+		Warning("Duplicate Object name '%s' detected! Renamed to '%s' to keep scene object names unique.",
+			desiredName.c_str(), object->m_sObjectName.c_str());
+	}
+
+	toAdd.insert(std::pair<std::string, Object*>(object->GetName(), object));
 }
 
 void Scene::Remove(Object* object)
@@ -428,17 +441,25 @@ void Scene::SetObjectLayer(Object* object, int newLayer)
 
 void Scene::UpdateLayerList(Object* object, bool remove)
 {
+	if (!object)
+	{
+		return;
+	}
+
 	if (!remove) {
 		LayeredSceneObjects.insert(std::pair<int, Object*>(object->m_iLayer, object));
 	}
 	else {
-		auto range = LayeredSceneObjects.equal_range(object->m_iLayer);
-		for (auto it = range.first; it != range.second; ++it)
+		// Erase all entries matching this object pointer even if its m_iLayer drifted
+		for (auto it = LayeredSceneObjects.begin(); it != LayeredSceneObjects.end(); )
 		{
 			if (it->second == object)
 			{
-				LayeredSceneObjects.erase(it);
-				break;
+				it = LayeredSceneObjects.erase(it);
+			}
+			else
+			{
+				++it;
 			}
 		}
 	}
@@ -493,8 +514,7 @@ void Scene::Update() {
 
 void Scene::Render()
 {
-	if (!m_bIsVisible) return;
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	if (!m_bIsVisible || !m_pWindow) return;
 
 	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(m_pWindow->GetWidth()), static_cast<float>(m_pWindow->GetHeight()), 0.0f, -1.0f, 1.0f);
 
@@ -508,8 +528,6 @@ void Scene::Render()
 	for (auto* control : UIControls) {
 		control->Render(projection);
 	}
-
-	SDL_GL_SwapWindow(m_pWindow->m_pScreen);
 }
 
 void Scene::ClearScene() {
@@ -517,7 +535,6 @@ void Scene::ClearScene() {
 		Remove(i->second);
 	for (auto it = toAdd.begin(); it != toAdd.end(); ++it)
 	{
-		UpdateLayerList(it->second, true);
 		delete it->second;
 	}
 	toAdd.clear();
@@ -532,6 +549,7 @@ void Scene::ResolveObjectChanges() {
 		for (int j = 0; j < obj->GetNumberOfTags(); ++j)
 			ObjectRemoveTag(obj, obj->GetTag(j));
 
+		UpdateLayerList(obj, true);
 		obj->OnRemove();
 		obj->m_pScene = nullptr;
 		SceneObjects.erase(i->first);
@@ -546,12 +564,19 @@ void Scene::ResolveObjectChanges() {
 	newlyAdded.reserve(toAdd.size());
 	for (auto it = toAdd.begin(); it != toAdd.end(); ++it)
 	{
-		SceneObjects.insert(std::pair<std::string, Object*>(it->first, it->second));
+		auto [insertedIt, inserted] = SceneObjects.insert(std::pair<std::string, Object*>(it->first, it->second));
+		if (!inserted)
+		{
+			Error("Object name collision while finalizing '%s' in SceneObjects; destroying duplicate to avoid leak.", it->first.c_str());
+			delete it->second;
+			continue;
+		}
 
 		for (int j = 0; j < it->second->GetNumberOfTags(); ++j)
 			ObjectAddTag(it->second, it->second->GetTag(j));
 
 		it->second->m_pScene = this;
+		UpdateLayerList(it->second, false);
 		newlyAdded.push_back(it->second);
 	}
 	toAdd.clear();
@@ -575,23 +600,36 @@ void Scene::GetNearbyObjectTypes(std::list<Object*>& objects, Object* otherObjec
 	}
 }
 
-std::string Scene::GetNewID(std::string objectType) {
-	std::string objectName;
-	std::stringstream ss;
-	std::string temp;
-	int next_integer = 0;
+bool Scene::IsNameInUse(const std::string& name) const
+{
+	if (toAdd.find(name) != toAdd.end())
+	{
+		return true;
+	}
+	auto it = SceneObjects.find(name);
+	if (it != SceneObjects.end() && toRemove.find(name) == toRemove.end())
+	{
+		return true;
+	}
+	return false;
+}
 
-	do {
-		next_integer++;
-		ss.clear();
-		ss << next_integer;
-		ss >> temp;
-		objectName = objectType;
-		objectName += "_";
-		objectName += temp;
-	} while ((toAdd.find(objectName) != toAdd.end()) || (SceneObjects.find(objectName) != SceneObjects.end()));
+std::string Scene::MakeUniqueName(const std::string& baseName) const
+{
+	const std::string prefix = baseName.empty() ? "Object" : baseName;
+	if (!IsNameInUse(prefix))
+	{
+		return prefix;
+	}
 
-	return objectName;
+	int suffix = 1;
+	std::string candidate;
+	do
+	{
+		candidate = prefix + "_" + std::to_string(suffix++);
+	} while (IsNameInUse(candidate));
+
+	return candidate;
 }
 
 bool Scene::VerifyExists(const std::string& objectName) {
@@ -621,10 +659,6 @@ Object& Scene::GetPlayer() {
 
 Object* Scene::GetPlayerPtr()
 {
-	if (Object* p = FindObject("Actor_Player"))
-	{
-		return p;
-	}
 	return GetFirstTag("PLAYER");
 }
 

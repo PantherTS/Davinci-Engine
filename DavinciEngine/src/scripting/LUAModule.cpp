@@ -1,9 +1,9 @@
 #include "assets/ShaderAsset.h"
-#include "core/DavinciEngine.h"
 #include "core/Framework.h"
+#include "core/ModeManager.h"
 #include "core/Timer.h"
 #include "graphics/Graphic.h"
-#include "graphics/QuadRenderer.h"
+#include "graphics/Renderer.h"
 #include "platform/Input.h"
 #include "platform/LowLevelSystem.h"
 #include "platform/Window.h"
@@ -11,6 +11,8 @@
 #include "scene/Camera.h"
 #include "scene/Scene.h"
 #include "scripting/LUAModule.h"
+#include "serialization/XmlSettings.h"
+#include "ui/GUI.h"
 #include "SDL3/SDL.h"
 #include <algorithm>
 #include <cctype>
@@ -307,75 +309,123 @@ void LUAModule::BindEngine()
 		"SetUseDefaultAI", &Actor::SetUseDefaultAI
 	);
 
-	// Engine facade
-	m_LUAState.new_usertype<DavinciEngine::Davinci>("Davinci",
-		"GetGameMode", &DavinciEngine::Davinci::GetGameMode,
-		"SetGameMode", &DavinciEngine::Davinci::SetGameMode,
-		"LoadActor", &DavinciEngine::Davinci::LoadActor,
-		"SpawnActor", sol::overload(
-			[](DavinciEngine::Davinci&, const std::string& type, float x, float y) {
-				return Actor::SpawnActor(type.c_str(), x, y);
-			},
-			[](DavinciEngine::Davinci&, const std::string& type, float x, float y, const std::string& name) {
-				return Actor::SpawnActor(type.c_str(), x, y, name.c_str());
-			}
-		),
-		"GetActor", [](DavinciEngine::Davinci&, const std::string& name) -> Actor* {
-			return dynamic_cast<Actor*>(Scene::GetInstance()->FindObject(name));
-		},
-		"GetPlayer", [](DavinciEngine::Davinci&) -> Actor* {
-			return dynamic_cast<Actor*>(Scene::GetInstance()->GetPlayerPtr());
-		},
-		"GetActorsByTag", [](DavinciEngine::Davinci&, const std::string& tag) {
-			std::vector<Actor*> out;
-			for (Object* obj : Scene::GetInstance()->GetObjectsByTag(tag))
-			{
-				if (Actor* a = dynamic_cast<Actor*>(obj)) out.push_back(a);
-			}
-			return out;
-		},
-		"GetAllActors", [](DavinciEngine::Davinci&) {
-			std::vector<Actor*> out;
-			for (Object* obj : Scene::GetInstance()->GetAllObjects())
-			{
-				if (Actor* a = dynamic_cast<Actor*>(obj)) out.push_back(a);
-			}
-			return out;
-		},
-		"DestroyActor", sol::overload(
-			[](DavinciEngine::Davinci&, Actor* actor) {
-				if (actor) actor->Destroy();
-			},
-			[](DavinciEngine::Davinci&, const std::string& name) {
-				if (Object* obj = Scene::GetInstance()->FindObject(name)) obj->Destroy();
-			}
-		),
-		"ClearScene", &DavinciEngine::Davinci::ClearScene,
-		"LoadScene", [](DavinciEngine::Davinci&, const std::string& sceneNameOrPath) {
-			Scene::GetInstance()->QueueSceneLoad(sceneNameOrPath);
+	// Engine table (binds directly to internal engine singletons)
+	sol::table engineTable = m_LUAState.create_named_table("Engine");
+	engineTable["GetGameMode"] = [](sol::object) {
+		return ModeManager::GetInstance()->GetMode();
+	};
+	engineTable["SetGameMode"] = [](sol::object, int mode) {
+		Log("Setting Game Mode to %d", mode);
+		ModeManager::GetInstance()->SetMode(mode);
+	};
+	engineTable["LoadActor"] = [](sol::object, const std::string& type, float x, float y) {
+		if (Actor::LoadActor(type.c_str(), x, y))
+		{
 			return true;
+		}
+		Error("Unable to load Actor Type %s. Check Log.", type.c_str());
+		return false;
+	};
+	engineTable["SpawnActor"] = sol::overload(
+		[](sol::object, const std::string& type, float x, float y) {
+			return Actor::SpawnActor(type.c_str(), x, y);
 		},
-		"SaveScene", [](DavinciEngine::Davinci&, const std::string& scenePath) {
-			return Scene::GetInstance()->SaveSceneXML(scenePath);
-		},
-		"RunScript", &DavinciEngine::Davinci::RunScript,
-		"GetWindowWidth", &DavinciEngine::Davinci::GetWindowWidth,
-		"GetWindowHeight", &DavinciEngine::Davinci::GetWindowHeight,
-		"SetResolution", &DavinciEngine::Davinci::SetResolution,
-		"IsFullscreen", &DavinciEngine::Davinci::IsFullscreen,
-		"SetFullscreen", &DavinciEngine::Davinci::SetFullscreen,
-		"GetCamera", [](DavinciEngine::Davinci&) -> OrthographicCamera* {
-			return Scene::GetInstance()->GetCamera(0);
-		},
-		"GetDefaultShader", [](DavinciEngine::Davinci&) -> ShaderAsset* {
-			return QuadRenderer::GetDefaultShader();
-		},
-		"Log", &DavinciEngine::Davinci::Engine_Log,
-		"Warning", &DavinciEngine::Davinci::Engine_Warning,
-		"Error", &DavinciEngine::Davinci::Engine_Error
+		[](sol::object, const std::string& type, float x, float y, const std::string& name) {
+			return Actor::SpawnActor(type.c_str(), x, y, name.c_str());
+		}
 	);
-
-	m_LUAState["Engine"] = DavinciEngine::Davinci::Engine_GetInstance();
+	engineTable["GetActor"] = [](sol::object, const std::string& name) -> Actor* {
+		return dynamic_cast<Actor*>(Scene::GetInstance()->FindObject(name));
+	};
+	engineTable["GetPlayer"] = [](sol::object) -> Actor* {
+		return dynamic_cast<Actor*>(Scene::GetInstance()->GetPlayerPtr());
+	};
+	engineTable["GetActorsByTag"] = [](sol::object, const std::string& tag) {
+		std::vector<Actor*> out;
+		for (Object* obj : Scene::GetInstance()->GetObjectsByTag(tag))
+		{
+			if (Actor* a = dynamic_cast<Actor*>(obj)) out.push_back(a);
+		}
+		return out;
+	};
+	engineTable["GetAllActors"] = [](sol::object) {
+		std::vector<Actor*> out;
+		for (Object* obj : Scene::GetInstance()->GetAllObjects())
+		{
+			if (Actor* a = dynamic_cast<Actor*>(obj)) out.push_back(a);
+		}
+		return out;
+	};
+	engineTable["DestroyActor"] = sol::overload(
+		[](sol::object, Actor* actor) {
+			if (actor) actor->Destroy();
+		},
+		[](sol::object, const std::string& name) {
+			if (Object* obj = Scene::GetInstance()->FindObject(name)) obj->Destroy();
+		}
+	);
+	engineTable["ClearScene"] = [](sol::object) {
+		Log("Destroying all objects.");
+		Scene::GetInstance()->ClearScene();
+	};
+	engineTable["LoadScene"] = [](sol::object, const std::string& sceneNameOrPath) {
+		Scene::GetInstance()->QueueSceneLoad(sceneNameOrPath);
+		return true;
+	};
+	engineTable["SaveScene"] = [](sol::object, const std::string& scenePath) {
+		return Scene::GetInstance()->SaveSceneXML(scenePath);
+	};
+	engineTable["RunScript"] = [](sol::object, const std::string& scriptFile) {
+		Framework* fw = Framework::GetInstance();
+		std::string scriptPath = fw->ResolveContentPath(scriptFile);
+		if (!Verify_Exists(scriptPath.c_str(), false))
+		{
+			scriptPath = fw->ResolveContentPath("scripts/" + scriptFile);
+		}
+		return LUAModule::GetInstance()->RunScript(scriptPath.c_str());
+	};
+	engineTable["GetWindowWidth"] = [](sol::object) {
+		return Window::GetInstance()->GetWidth();
+	};
+	engineTable["GetWindowHeight"] = [](sol::object) {
+		return Window::GetInstance()->GetHeight();
+	};
+	engineTable["SetResolution"] = [](sol::object, int windowWidth, int windowHeight) {
+		Log("Switching Resolution to %d x %d.", windowWidth, windowHeight);
+		Timer::GetInstance()->Pause();
+		GUI::GetInstance()->GUI_GrabTextures();
+		Window::GetInstance()->SetSize(windowWidth, windowHeight, XmlSettings::GetInstance()->GetFS());
+		GUI::GetInstance()->GUI_RestoreTextures();
+		GUI::GetInstance()->GUI_SetDisplaySize(windowWidth, windowHeight);
+		Timer::GetInstance()->Unpause();
+	};
+	engineTable["IsFullscreen"] = [](sol::object) {
+		return XmlSettings::GetInstance()->GetFS();
+	};
+	engineTable["SetFullscreen"] = [](sol::object, bool fullscreen) {
+		Log(fullscreen ? "Switching to Fullscreen Mode." : "Switching to Windowed Mode.");
+		Timer::GetInstance()->Pause();
+		GUI::GetInstance()->GUI_GrabTextures();
+		Window::GetInstance()->SetSize(XmlSettings::GetInstance()->GetWidth(), XmlSettings::GetInstance()->GetHeight(), fullscreen);
+		GUI::GetInstance()->GUI_RestoreTextures();
+		GUI::GetInstance()->GUI_SetDisplaySize(XmlSettings::GetInstance()->GetWidth(), XmlSettings::GetInstance()->GetHeight());
+		Timer::GetInstance()->Unpause();
+	};
+	engineTable["GetCamera"] = [](sol::object) -> OrthographicCamera* {
+		return Scene::GetInstance()->GetCamera(0);
+	};
+	engineTable["GetDefaultShader"] = [](sol::object) -> ShaderAsset* {
+		return Renderer::GetInstance()->GetDefaultShader();
+	};
+	engineTable["Log"] = [](sol::object, const std::string& msg) {
+		Log("%s", msg.c_str());
+	};
+	engineTable["Warning"] = [](sol::object, const std::string& msg) {
+		Warning("%s", msg.c_str());
+	};
+	engineTable["Error"] = [](sol::object, const std::string& msg) {
+		Error("%s", msg.c_str());
+	};
 
 	// Input table
 	sol::table inputTable = m_LUAState.create_named_table("Input");

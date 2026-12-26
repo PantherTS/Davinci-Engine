@@ -99,7 +99,7 @@ namespace DavinciEngine {
 		void SetAction(const std::string& action) { m_sCurrentAction = action; }
 		const std::string& GetAction() const { return m_sCurrentAction; }
 
-		unsigned int GetTextureID() const override { return texture->GetTextureID(); }
+		unsigned int GetTextureID() const override { return texture ? texture->GetTextureID() : 0; }
 
 		/// <summary> The texture </summary>
 		TextureAsset* texture;

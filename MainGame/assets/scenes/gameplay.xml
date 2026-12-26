@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scene name="gameplay" script="scripts/gameplay.lua">
+	<Camera x="0" y="0" rotation="0" scaleX="1" scaleY="1" />
+	<Actors>
+		<Actor type="Player" name="Actor_Player" x="512" y="384" layer="1" facing="s" />
+		<Actor type="Soldier1" name="Soldier_North" x="100" y="100" layer="0" facing="e" />
+		<Actor type="Soldier1" name="Soldier_Mid" x="100" y="300" layer="0" facing="e" />
+		<Actor type="Soldier1" name="Soldier_South" x="100" y="500" layer="0" facing="e" />
+	</Actors>
+</Scene>
+

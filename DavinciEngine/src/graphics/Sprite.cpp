@@ -1,7 +1,6 @@
 #define _USE_MATH_DEFINES
 #include "assets/AssetManager.h"
 #include "core/Timer.h"
-#include "graphics/QuadRenderer.h"
 #include "graphics/Sprite.h"
 #include "platform/Window.h"
 #include "scene/Object.h"
@@ -127,15 +126,7 @@ Sprite::~Sprite()
 void Sprite::Render(const glm::mat4& vp, const glm::mat4& model) {
     if (!texture) return;
 
-    QuadRenderer::DrawQuad(
-        vp,
-        model,
-        texture->GetTextureID(),
-        uvOffset,
-        uvScale,
-        m_pShader,
-        blend
-    );
+    SpriteGraphic::Render(vp, model);
 }
 
 glm::vec2 Sprite::GetSize()

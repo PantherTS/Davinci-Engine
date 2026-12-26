@@ -40,7 +40,6 @@ namespace DavinciEngine{
 			bool SaveSceneXML(const std::string& scenePath);
 			const std::string& GetSceneName() const { return m_sSceneName; }
 
-			std::string GetNewID(std::string objectType);
 			static Object *Duplicate(const std::string &objectType);
 			bool VerifyExists(const std::string &objectName);
 
@@ -80,6 +79,8 @@ namespace DavinciEngine{
 			void UnloadSceneScript();
 			void DestroyAllCameras();
 			void UpdateLayerList(Object *object, bool remove);
+			bool IsNameInUse(const std::string& name) const;
+			std::string MakeUniqueName(const std::string& baseName) const;
 			
 			static Scene *m_pScene;
 			Window *m_pWindow;
