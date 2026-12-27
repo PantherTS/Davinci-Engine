@@ -216,14 +216,12 @@ bool Scene::LoadSceneXML(const std::string& resolvedXmlPath)
 			XMLFileNode node(el);
 			std::string type;
 			std::string name;
-			float x = 0.0f;
-			float y = 0.0f;
+			glm::vec2 position;
 			node.Read("type", type);
+			node.Read("position", position);
 			node.Read("name", name);
-			node.Read("x", x);
-			node.Read("y", y);
 
-			Actor* actor = Actor::SpawnActor(type.c_str(), x, y, name.empty() ? nullptr : name.c_str());
+			Actor* actor = Actor::SpawnActor(type.c_str(), position, name.empty() ? nullptr : name.c_str());
 			if (!actor)
 			{
 				continue;

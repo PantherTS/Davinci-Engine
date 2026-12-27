@@ -11,9 +11,9 @@
 #include "scene/Camera.h"
 #include "scene/Scene.h"
 #include "scripting/LUAModule.h"
+#include "SDL3/SDL.h"
 #include "serialization/XmlSettings.h"
 #include "ui/GUI.h"
-#include "SDL3/SDL.h"
 #include <algorithm>
 #include <cctype>
 #include <glm/glm.hpp>
@@ -318,8 +318,8 @@ void LUAModule::BindEngine()
 		Log("Setting Game Mode to %d", mode);
 		ModeManager::GetInstance()->SetMode(mode);
 	};
-	engineTable["LoadActor"] = [](sol::object, const std::string& type, float x, float y) {
-		if (Actor::LoadActor(type.c_str(), x, y))
+	engineTable["LoadActor"] = [](sol::object, const std::string& type, glm::vec2 position) {
+		if (Actor::LoadActor(type.c_str(), position))
 		{
 			return true;
 		}
@@ -327,11 +327,11 @@ void LUAModule::BindEngine()
 		return false;
 	};
 	engineTable["SpawnActor"] = sol::overload(
-		[](sol::object, const std::string& type, float x, float y) {
-			return Actor::SpawnActor(type.c_str(), x, y);
+		[](sol::object, const std::string& type, glm::vec2 position) {
+			return Actor::SpawnActor(type.c_str(), position, nullptr);
 		},
-		[](sol::object, const std::string& type, float x, float y, const std::string& name) {
-			return Actor::SpawnActor(type.c_str(), x, y, name.c_str());
+		[](sol::object, const std::string& type, glm::vec2 position, const std::string& name) {
+			return Actor::SpawnActor(type.c_str(), position, name.c_str());
 		}
 	);
 	engineTable["GetActor"] = [](sol::object, const std::string& name) -> Actor* {

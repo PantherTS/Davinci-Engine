@@ -98,12 +98,12 @@ void Actor::Copy(Actor& newActor, const Actor& other, const std::string& instanc
 	Log("Actor duplicated successfully for actor type [%s] as '%s'.", newActor.m_sActorType.c_str(), newActor.m_sObjectName.c_str());
 }
 
-bool Actor::LoadActor(const char* actorType, float xPos, float yPos)
+bool Actor::LoadActor(const char* actorType, glm::vec2 position)
 {
-	return SpawnActor(actorType, xPos, yPos) != nullptr;
+	return SpawnActor(actorType, position, nullptr) != nullptr;
 }
 
-Actor* Actor::SpawnActor(const char* actorType, float xPos, float yPos, const char* instanceName)
+Actor* Actor::SpawnActor(const char* actorType, glm::vec2 position, const char* instanceName)
 {
 	if (!actorType || actorType[0] == '\0')
 	{
@@ -138,8 +138,7 @@ Actor* Actor::SpawnActor(const char* actorType, float xPos, float yPos, const ch
 	}
 
 	pActor->objectType = ACTOR;
-	pActor->position.x = xPos;
-	pActor->position.y = yPos;
+	pActor->position = position;
 	pActor->m_iLayer = 0;
 
 	Scene::GetInstance()->Add(pActor);

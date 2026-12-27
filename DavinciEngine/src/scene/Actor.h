@@ -21,8 +21,8 @@ namespace DavinciEngine{
 	class Actor : public Object
 	{
 	public:
-		static bool LoadActor(const char *actorType, float xPos = 0.0f, float yPos = 0.0f);
-		static Actor* SpawnActor(const char *actorType, float xPos = 0.0f, float yPos = 0.0f, const char* instanceName = nullptr);
+		static bool LoadActor(const char *actorType, glm::vec2 position = glm::vec2(0.0f));
+		static Actor* SpawnActor(const char *actorType, glm::vec2 position = glm::vec2(0.0f), const char* instanceName = nullptr);
 
 		// Typed attribute accessors (safe for C++ and Lua)
 		bool HasAttribute(const std::string& name) const;
