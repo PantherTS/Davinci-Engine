@@ -252,8 +252,8 @@ void SpriteAnimation::Save(tinyxml2::XMLDocument* document)
 	tinyxml2::XMLElement* xmlAnimations = document->NewElement("Animations");
 	XMLFileNode xmlFileNodeAnimations(xmlAnimations);
 	xmlFileNodeAnimations.Write("filter", (int)texture->filter);
-	xmlFileNodeAnimations.Write("width", size.x);
-	xmlFileNodeAnimations.Write("height", size.y);
+	xmlFileNodeAnimations.Write("width", uvScale.x);
+	xmlFileNodeAnimations.Write("height", uvScale.y);
 
 	for (std::list<Animation>::iterator i = animations.begin(); i != animations.end(); ++i)
 	{

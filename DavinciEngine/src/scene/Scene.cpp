@@ -40,7 +40,6 @@ std::map<std::string, Object*> Scene::toAdd;
 std::map<std::string, Object*> Scene::toRemove;
 std::map<std::string, std::list<Object*>> Scene::tagMap;
 std::list<OrthographicCamera*> Scene::cameras;
-std::list<UIControl*> Scene::UIControls;
 
 Scene::Scene() : m_pWindow(Window::GetInstance()), m_pGUI(GUI::GetInstance()), m_bIsVisible(true)
 {
@@ -199,6 +198,13 @@ bool Scene::LoadSceneXML(const std::string& resolvedXmlPath)
 			cam->rotation = rot;
 			cam->scale = glm::vec2(sx, sy);
 		}
+	}
+
+	// Process GUI elements
+	tinyxml2::XMLElement* xmlGUI = root->FirstChildElement("GUI");
+	if (xmlGUI)
+	{
+		GUI::GetInstance()->Load(xmlGUI);
 	}
 
 	// <Actors>
@@ -510,6 +516,8 @@ void Scene::Update() {
 		m_sPendingSceneLoad.clear();
 		LoadScene(nextScene);
 	}
+
+	m_pGUI->Update();
 }
 
 void Scene::Render()
@@ -525,9 +533,7 @@ void Scene::Render()
 		}
 	}
 
-	for (auto* control : UIControls) {
-		control->Render(projection);
-	}
+	m_pGUI->Render();
 }
 
 void Scene::ClearScene() {
@@ -538,6 +544,8 @@ void Scene::ClearScene() {
 		delete it->second;
 	}
 	toAdd.clear();
+
+	m_pGUI->Clear();
 }
 
 void Scene::ResolveObjectChanges() {

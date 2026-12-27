@@ -97,7 +97,7 @@ void Davinci::Engine_Run()
 
 		m_pRenderer->BeginFrame();
 		m_pScene->Render();
-		m_pGUI->GUI_Render();
+		m_pGUI->Render();
 		m_pRenderer->EndFrame();
 
 		m_pTimer->SetPreviousTicks();

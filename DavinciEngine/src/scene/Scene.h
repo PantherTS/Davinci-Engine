@@ -91,7 +91,6 @@ namespace DavinciEngine{
 			static std::map<std::string, Object*> toRemove;
 			static std::list<OrthographicCamera*> cameras;
 			static std::map<std::string, std::list<Object*>> tagMap;
-			static std::list<UIControl*> UIControls;
 
 			std::string m_sSceneName;
 			std::string m_sSceneScriptPath;

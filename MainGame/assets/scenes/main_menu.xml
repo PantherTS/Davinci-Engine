@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scene name="main_menu" script="scripts/mainmenu.lua">
 	<Camera x="0" y="0" rotation="0" scaleX="1" scaleY="1" />
-	<Actors>
-		<Actor type="Player" name="Actor_Player" x="512" y="384" layer="1" facing="s" defaultInput="false" />
-	</Actors>
+  <GUI>
+    <Button name="StartBtn" position="512 450" scale="1 1" enabled="true">
+      <Graphic texture="assets/ui/start_btn.png" />
+      <OnClick action="StartGame" />
+    </Button>
+  </GUI>
 </Scene>

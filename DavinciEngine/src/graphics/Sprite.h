@@ -2,8 +2,8 @@
 #define SPRITE2_H
 
 #include "assets/TextureAsset.h"
-#include "glm/glm.hpp"
-#include "graphics/SpriteGraphic.h"
+#include "graphics/Graphic.h"
+#include <glm/glm.hpp>
 
 namespace DavinciEngine {
 
@@ -19,7 +19,7 @@ namespace DavinciEngine {
 	/// <summary> Sprite Class represents any object on-screen that has the ability
 	/// 		  to move. </summary>
 	////////////////////////////////////////////////////////////////////////////////////////////////////
-	class Sprite : public SpriteGraphic {
+	class Sprite : public Graphic {
 
 	public:
 
@@ -61,12 +61,6 @@ namespace DavinciEngine {
 		////////////////////////////////////////////////////////////////////////////////////////////////////
 		void Render(const glm::mat4& vp, const glm::mat4& model) override;
 
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		/// <summary> Gets the Sprite's texture's width and height and assigns the
-		/// 		  appropriate pointers.</summary>
-		////////////////////////////////////////////////////////////////////////////////////////////////////
-		glm::vec2 GetSize() override;
-
 		void SetSpriteAnimation(SpriteAnimation* animation);
 
 		////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -98,11 +92,6 @@ namespace DavinciEngine {
 
 		void SetAction(const std::string& action) { m_sCurrentAction = action; }
 		const std::string& GetAction() const { return m_sCurrentAction; }
-
-		unsigned int GetTextureID() const override { return texture ? texture->GetTextureID() : 0; }
-
-		/// <summary> The texture </summary>
-		TextureAsset* texture;
 
 		/// <summary> true if sprite is moving </summary>
 		bool m_bIsMoving;

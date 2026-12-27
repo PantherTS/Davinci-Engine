@@ -155,13 +155,3 @@ void Timer::Unpause()
 		pausedTicks = 0;
 	}
 }
-
-bool Timer::IsStarted() const
-{
-	return started;
-}
-
-bool Timer::IsPaused() const
-{
-	return paused;
-}

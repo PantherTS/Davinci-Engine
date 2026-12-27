@@ -393,10 +393,10 @@ void LUAModule::BindEngine()
 	engineTable["SetResolution"] = [](sol::object, int windowWidth, int windowHeight) {
 		Log("Switching Resolution to %d x %d.", windowWidth, windowHeight);
 		Timer::GetInstance()->Pause();
-		GUI::GetInstance()->GUI_GrabTextures();
+		GUI::GetInstance()->GrabTextures();
 		Window::GetInstance()->SetSize(windowWidth, windowHeight, XmlSettings::GetInstance()->GetFS());
-		GUI::GetInstance()->GUI_RestoreTextures();
-		GUI::GetInstance()->GUI_SetDisplaySize(windowWidth, windowHeight);
+		GUI::GetInstance()->RestoreTextures();
+		GUI::GetInstance()->SetDisplaySize(windowWidth, windowHeight);
 		Timer::GetInstance()->Unpause();
 	};
 	engineTable["IsFullscreen"] = [](sol::object) {
@@ -405,10 +405,10 @@ void LUAModule::BindEngine()
 	engineTable["SetFullscreen"] = [](sol::object, bool fullscreen) {
 		Log(fullscreen ? "Switching to Fullscreen Mode." : "Switching to Windowed Mode.");
 		Timer::GetInstance()->Pause();
-		GUI::GetInstance()->GUI_GrabTextures();
+		GUI::GetInstance()->GrabTextures();
 		Window::GetInstance()->SetSize(XmlSettings::GetInstance()->GetWidth(), XmlSettings::GetInstance()->GetHeight(), fullscreen);
-		GUI::GetInstance()->GUI_RestoreTextures();
-		GUI::GetInstance()->GUI_SetDisplaySize(XmlSettings::GetInstance()->GetWidth(), XmlSettings::GetInstance()->GetHeight());
+		GUI::GetInstance()->RestoreTextures();
+		GUI::GetInstance()->SetDisplaySize(XmlSettings::GetInstance()->GetWidth(), XmlSettings::GetInstance()->GetHeight());
 		Timer::GetInstance()->Unpause();
 	};
 	engineTable["GetCamera"] = [](sol::object) -> OrthographicCamera* {

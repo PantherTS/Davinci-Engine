@@ -1,7 +1,6 @@
 #ifndef RECTANGLECOLLIDER_H
 #define  RECTANGLECOLLIDER_H
 
-#include "core/SystemTypes.h"
 #include "physics/Collider.h"
 #include "scene/Object.h"
 

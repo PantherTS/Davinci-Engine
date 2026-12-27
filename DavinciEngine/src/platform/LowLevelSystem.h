@@ -5,8 +5,6 @@
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MAX_DELTA_TIME 1.0/30.0
 
-#include "core/SystemTypes.h"
-
 namespace DavinciEngine{
 	// Don't worry, these things are going to be defined elsewhere in the engine code!
 

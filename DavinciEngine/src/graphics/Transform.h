@@ -37,11 +37,15 @@ namespace DavinciEngine
 			if (fileNode)
 			{
 				if (position != glm::vec2(0.0f))
-					fileNode->Write("position", position);
+					fileNode->Write("x", position.x);
+				if (position != glm::vec2(0.0f))
+					fileNode->Write("y", position.y);
 				if (rotation != 0)
 					fileNode->Write("rotation", rotation);
 				if (scale != glm::vec2(1.0f))
 					fileNode->Write("scale", scale);
+				if (m_iLayer != 0)
+					fileNode->Write("layer", m_iLayer);
 			}
 		}
 
@@ -54,9 +58,11 @@ namespace DavinciEngine
 		{
 			if (fileNode)
 			{
-				fileNode->Read("position", position);
+				fileNode->Read("x", position.x);
+				fileNode->Read("y", position.y);
 				fileNode->Read("rotation", rotation);
 				fileNode->Read("scale", scale);
+				fileNode->Read("layer", m_iLayer);
 			}
 		}
 	};

@@ -9,8 +9,7 @@
 using namespace DavinciEngine;
 
 Sprite::Sprite(const std::string& filename, float width, float height)
-    : SpriteGraphic(),
-    texture(nullptr),
+    : Graphic(),
     m_fSpeed(1.0f),
     m_bIsMoving(false),
     m_pSpriteAnimation(nullptr),
@@ -22,14 +21,12 @@ Sprite::Sprite(const std::string& filename, float width, float height)
     texture = AssetManager::GetInstance()->RequestTexture(filename);
     if (texture != nullptr)
     {
-        this->textureID = texture->GetTextureID();
         this->uvScale = glm::vec2(1.0f, 1.0f);
         this->uvOffset = glm::vec2(0.0f, 0.0f);
 
         if (width == -1 || height == -1)
         {
-            this->size.x = static_cast<float>(texture->width);
-            this->size.y = static_cast<float>(texture->height);
+            this->size = glm::vec2(static_cast<float>(texture->width), static_cast<float>(texture->height));
         }
         else
         {
@@ -39,8 +36,7 @@ Sprite::Sprite(const std::string& filename, float width, float height)
 }
 
 Sprite::Sprite(const std::string& filename, FilterType filter, float width, float height)
-    : SpriteGraphic(),
-    texture(nullptr),
+    : Graphic(),
     m_fSpeed(1.0f),
     m_bIsMoving(false),
     m_pSpriteAnimation(nullptr),
@@ -52,14 +48,12 @@ Sprite::Sprite(const std::string& filename, FilterType filter, float width, floa
     texture = AssetManager::GetInstance()->RequestTexture(filename, filter);
     if (texture != nullptr)
     {
-        this->textureID = texture->GetTextureID();
         this->uvScale = glm::vec2(1.0f, 1.0f);
         this->uvOffset = glm::vec2(0.0f, 0.0f);
 
         if (width == -1 || height == -1)
         {
-            this->size.x = static_cast<float>(texture->width);
-            this->size.y = static_cast<float>(texture->height);
+            this->size = glm::vec2(static_cast<float>(texture->width), static_cast<float>(texture->height));
         }
         else
         {
@@ -69,8 +63,7 @@ Sprite::Sprite(const std::string& filename, FilterType filter, float width, floa
 }
 
 Sprite::Sprite()
-    : SpriteGraphic(),
-    texture(nullptr),
+    : Graphic(),
     m_fSpeed(1.0f),
     m_bIsMoving(false),
     m_pSpriteAnimation(nullptr),
@@ -85,8 +78,7 @@ Sprite::Sprite()
 }
 
 Sprite::Sprite(const Sprite& other)
-    : SpriteGraphic(),
-    texture(nullptr),
+    : Graphic(),
     m_fSpeed(other.m_fSpeed),
     m_bIsMoving(false),
     m_pSpriteAnimation(nullptr),
@@ -110,7 +102,6 @@ Sprite::Sprite(const Sprite& other)
             other.texture->filter,
             other.texture->repeatX,
             other.texture->repeatY);
-        if (texture) this->textureID = texture->GetTextureID();
     }
 }
 
@@ -126,12 +117,7 @@ Sprite::~Sprite()
 void Sprite::Render(const glm::mat4& vp, const glm::mat4& model) {
     if (!texture) return;
 
-    SpriteGraphic::Render(vp, model);
-}
-
-glm::vec2 Sprite::GetSize()
-{
-    return size;
+    Graphic::Render(vp, model);
 }
 
 void Sprite::SetSpriteAnimation(SpriteAnimation* animation)

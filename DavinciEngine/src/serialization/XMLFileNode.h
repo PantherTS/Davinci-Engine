@@ -2,7 +2,6 @@
 #define XMLFILENODE_H
 
 #include "core/FileNode.h"
-#include "core/SystemTypes.h"
 #include "glm/glm.hpp"
 #include "tinyxml2.h"
 
